@@ -1,0 +1,14 @@
+{
+  "name": "pti-constelacion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Todo lo que hace PTI (BID): constelación y treemaps de operaciones y cooperaciones técnicas 2025-2026",
+  "scripts": {
+    "build": "python3 scripts/assemble.py"
+  },
+  "dependencies": {
+    "d3": "7.8.5",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTI · Constelación de operaciones y cooperaciones técnicas 2025-2026</title>
+<meta name="claude:search" content="Mapa interactivo de América Latina y el Caribe que muestra las operaciones y cooperaciones técnicas 2025-2026 del sector PTI del BID como una constelación: cada país es un sistema con planetas y satélites. Tiene una segunda vista de treemaps, al estilo del Atlas de Complejidad Económica, que muestra en qué temas y con qué instrumentos trabaja. Se filtra por división, tema, año y tipo de operación, y cada país abre una ficha. Estética celeste con olas, estilo atlas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#003E5A;--navy2:#004E70;--ink:#26323a;--muted:#417E98;--line:rgba(0,62,90,.14);--card:rgba(240,248,251,.96);--green:#94C437}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{background:linear-gradient(180deg,#fdfefe 0%,#eef7fb 22%,#ddeff6 48%,#b9deec 78%,#8bc9df 100%);overflow:hidden}
+.waves{position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;z-index:0}
+.stage{position:fixed;left:0;right:0;top:84px;bottom:0;z-index:1}
+#map{width:100%;height:100%;display:block;cursor:grab}
+#map:active{cursor:grabbing}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:22px;padding:16px 24px;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;color:var(--navy);flex:none}
+.brand img{height:40px;width:auto;display:block}
+.brand b{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.brand span{font-size:10px;line-height:1.15;font-weight:600;border-left:1px solid var(--line);padding-left:10px}
+.ttl{flex:none}
+.ttl h1{margin:0;font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.5px;line-height:1.1}
+.ttl p{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.dd{position:relative}
+.ddb{display:flex;align-items:center;gap:8px;border:1px solid rgba(0,62,90,.16);background:rgba(255,255,255,.82);backdrop-filter:blur(6px);color:var(--navy);font:600 12.5px Inter;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ddb:hover{background:#fff}
+.ddb .v{color:var(--muted);font-weight:500}
+.ddb .car{font-size:10px;transition:transform .2s}
+.dd.open .ddb{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dd.open .ddb .v{color:#cfe6f0}
+.dd.open .ddb .car{transform:rotate(180deg)}
+.menu{position:absolute;top:calc(100% + 8px);right:0;min-width:270px;background:rgba(255,255,255,.97);border-radius:14px;box-shadow:0 14px 40px rgba(0,62,90,.18);padding:10px;display:none;z-index:10}
+.dd.open .menu{display:block}
+.mh{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.opt{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:12.5px;font-weight:600;color:#2b3236;cursor:pointer;user-select:none}
+.opt:hover{background:#eef6fa}
+.opt.grp{font-weight:700;color:var(--navy);margin-top:4px}
+.opt .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.opt .n{margin-left:auto;font-weight:500;color:var(--muted);font-size:11.5px;white-space:nowrap;padding-left:8px}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--navy2);flex:none;display:grid;place-items:center;font-size:11px;color:#fff;line-height:1}
+.on .box{background:var(--navy2)}
+.radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--navy2);flex:none;position:relative}
+.on .radio:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--navy2)}
+.mfoot{display:flex;gap:8px;border-top:1px solid var(--line);margin-top:6px;padding:8px 8px 2px}
+.mfoot button{border:0;background:none;color:var(--navy2);font:600 11.5px Inter;cursor:pointer;padding:0}
+.howto{font-size:12px;color:#3a4a52;line-height:1.45;padding:4px 6px}
+.howto div{display:flex;align-items:center;gap:8px;margin:6px 0}
+.howto svg{flex:none}
+.flag{font-size:11px;font-weight:600;color:var(--navy2);background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.kpibar{position:fixed;left:24px;bottom:18px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 120px)}
+.kpi{background:rgba(255,255,255,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:8px 12px;min-width:150px}
+.kpi .v{font-size:18px;font-weight:800;color:var(--navy);letter-spacing:-.3px;white-space:nowrap}
+.kpi .l{font-size:11px;font-weight:500;color:var(--muted);margin-top:1px}
+.kpi.pend .v{color:#B86A00}
+.key{position:fixed;left:24px;bottom:84px;z-index:4;display:flex;gap:6px 22px;flex-wrap:wrap;align-items:flex-start;max-width:62vw;font-size:11px;font-weight:600;color:#2b3e48}
+.key .kl{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.key .kl .ch{display:flex;gap:6px;flex-wrap:wrap}
+.key .kg{font-size:11px;font-weight:800;color:var(--navy);margin-left:2px}
+.key span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.6);padding:3px 8px;border-radius:999px}
+.key i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.zoombtns{position:fixed;right:24px;bottom:18px;z-index:4;display:flex;flex-direction:column;gap:6px;transition:right .35s}
+body.drawer-open .zoombtns{right:458px}
+.zoombtns button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.9);color:var(--navy);font:700 16px Inter;cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,62,90,.18);padding:10px 12px;font-size:12px;max-width:300px;opacity:0;transition:opacity .12s;z-index:20;line-height:1.4}
+#tip .h{font-weight:700;color:var(--navy);margin-bottom:3px}
+#tip .m{color:var(--muted);font-weight:500}
+.drawer{position:fixed;right:20px;top:84px;bottom:18px;width:420px;z-index:6;background:var(--card);border-radius:16px;box-shadow:0 14px 44px rgba(0,62,90,.2);overflow:auto;transform:translateX(calc(100% + 40px));transition:transform .35s ease}
+body.drawer-open .drawer{transform:none}
+.strip{background:var(--navy);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;padding:10px 16px 10px 18px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2;white-space:nowrap}
+.strip .sep{opacity:.4}
+.strip button{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;font:600 13px Inter;cursor:pointer;width:26px;height:26px;border-radius:50%}
+.strip button.txt{width:auto;padding:0 10px;border-radius:999px;font-size:11px;text-transform:none;letter-spacing:0}
+.strip button.txt+button{margin-left:6px}
+.dbody{padding:18px 20px 24px}
+.dbody h2{font-size:26px;font-weight:700;color:#2b3236;margin:0 0 6px;letter-spacing:-.4px}
+.dsum{font-size:13px;color:#3a4a52;font-weight:500;margin-bottom:14px;line-height:1.5}
+.lab{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#3a4a52;border-left:3px solid var(--green);padding-left:8px;margin:18px 0 10px}
+.op{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid rgba(0,62,90,.06)}
+.op .top2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.2px}
+.p-code{background:#E6F1F6;color:var(--navy)}
+.p-ok{background:#EAF4D8;color:#3F6212}
+.p-pend{background:#FDEBD0;color:#8A4B00}
+.p-don{background:#EDE9FB;color:#4C3D99}
+.op .nm{font-size:14px;font-weight:700;color:#2b3236;line-height:1.3}
+.op .ds{font-size:12.5px;color:#4a5960;margin:5px 0;line-height:1.45}
+.op .meta{font-size:11.5px;color:var(--muted);font-weight:500}
+.op .amt{font-size:18px;font-weight:800;color:var(--navy);margin-left:auto}
+.tile{display:inline-block;background:var(--green);color:#fff;border-radius:6px;padding:6px 9px;font-size:12px;font-weight:600;margin-top:6px;line-height:1.3}
+a.lk{font-size:11.5px;font-weight:600;color:var(--navy2);text-decoration:none;border:1px solid var(--navy2);border-radius:6px;padding:3px 8px;display:inline-block;margin-top:8px}
+.ctg{font-size:12px;font-weight:700;color:#2b3236;margin:12px 0 4px;display:flex;align-items:center;gap:7px}
+.ct{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid rgba(0,62,90,.07);font-size:12px;line-height:1.35}
+.ct .cn{color:#2b3236;font-weight:500}
+.ct .ca{font-weight:700;color:var(--navy);white-space:nowrap}
+.ct .cm{grid-column:1/-1;color:var(--muted);font-size:11px}
+.ct a{color:inherit}
+.link-b{background:#003E5A;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:4px}
+.crow{display:grid;grid-template-columns:112px 1fr 92px;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;color:#2b3236}
+.crow:hover{background:#fff}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{height:6px;border-radius:3px}
+.crow .c{font-size:11px;color:var(--muted);font-weight:600;text-align:right;white-space:nowrap}
+.crow .c i{font-style:normal;color:#B86A00}
+.insight{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13px;line-height:1.45;color:#3a4a52}
+.insight b{color:var(--navy);font-size:20px;font-weight:800;display:block;letter-spacing:-.3px}
+.foot{position:fixed;right:70px;bottom:22px;z-index:3;font-size:10.5px;color:#1d5068;font-weight:500;text-align:right;max-width:48vw;transition:right .35s}
+body.drawer-open .foot{display:none}
+.howcard{position:fixed;left:24px;top:96px;z-index:4;width:290px;background:rgba(255,255,255,.62);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:10px 12px 8px}
+.hh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:0;font:600 12.5px Inter;color:var(--navy);cursor:pointer;text-align:left}
+.hh .ic{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--navy);display:grid;place-items:center;font:700 11px Georgia,serif;font-style:italic}
+.hh .mn{margin-left:auto;font-size:16px;color:var(--muted)}
+.howcard.min{width:auto}
+.howcard.min .howto{display:none}
+.howcard .howto{padding:4px 0 0;font-size:11.5px}
+.sub{margin:0 0 6px 26px;padding:2px 0 4px 10px;border-left:2px solid rgba(0,62,90,.12)}
+.sub .mh{padding:4px 8px 2px}
+.sub .opt{padding:5px 8px}
+.sub .od{font-size:11px;color:#6b8794;padding:0 8px 5px 34px;margin-top:-3px;line-height:1.3}
+.sub.dis{opacity:.4;pointer-events:none}
+.sub .mfoot{margin-top:2px}
+.views{display:inline-flex;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.views button{border:0;background:none;font:700 12.5px Inter;color:var(--navy2);padding:7px 14px;border-radius:999px;cursor:pointer}
+.views button.on{background:var(--navy);color:#fff}
+body.page-tm .stage,body.page-tm .howcard,body.page-tm .zoombtns,body.page-tm #dd-layers{display:none}
+.tmv{display:none;position:fixed;left:24px;right:24px;top:84px;bottom:150px;z-index:2;flex-direction:column;transition:right .35s}
+body.page-tm .tmv{display:flex}
+body.drawer-open .tmv{right:458px}
+.tmbar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;margin-bottom:10px;flex-wrap:wrap}
+.tmq h2{margin:0;font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+.crumb{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:2px;min-height:20px}
+.crumb button{border:0;background:none;padding:0;font:600 12.5px Inter;color:var(--navy2);cursor:pointer}
+.crumb button:last-child{color:var(--muted);cursor:default}
+.tmctl{display:flex;gap:8px;flex-wrap:wrap}
+.tmseg{display:inline-flex;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.tmseg button{border:0;background:none;font:600 12px Inter;color:var(--navy2);padding:6px 10px;border-radius:7px;cursor:pointer}
+.tmseg button.on{background:var(--navy);color:#fff}
+#tmbox{position:relative;flex:1;min-height:0}
+.tg{position:absolute;border-radius:10px;background:rgba(255,255,255,.6);box-shadow:inset 0 3px 0 var(--gc);transition:left .45s,top .45s,width .45s,height .45s,opacity .3s}
+.tg[data-depth="2"]{background:rgba(255,255,255,.35);border-radius:6px;box-shadow:none}
+.tg.clickable{cursor:zoom-in}
+.tg.clickable:hover{background:rgba(255,255,255,.85)}
+.th{padding:7px 9px 0;font-size:12.5px;color:var(--navy);display:flex;gap:8px;white-space:nowrap;overflow:hidden}
+.th b{font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.th span{color:var(--muted);font-weight:600}
+.tg[data-depth="2"] .th{padding:3px 4px 0;font-size:11px}
+.tg[data-depth="2"] .th b{font-weight:700}
+.tl{position:absolute;border-radius:4px;overflow:hidden;padding:5px 7px;cursor:pointer;line-height:1.15;transition:left .45s,top .45s,width .45s,height .45s,opacity .3s,background-color .3s}
+.tl:hover{outline:2px solid var(--navy);outline-offset:-1px;z-index:3}
+.tl.pend{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 5px,transparent 5px 11px);box-shadow:inset 0 0 0 2px rgba(0,62,90,.35)}
+.tn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta{opacity:.92;margin-top:2px;white-space:nowrap}
+.td{opacity:.85;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tmfoot{font-size:12.5px;font-weight:600;color:#1d5068;margin-top:8px;min-height:18px}
+.tmempty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600}
+@media (max-width:1500px){.views button{padding:6px 10px}.tmq h2{font-size:21px}}
+svg text{font-family:Inter}
+@media (max-width:1500px){.ttl p{display:none}.brand img{height:32px}.ddb{padding:7px 10px;font-size:12px}.ddb .v{display:none}}
+@media (max-width:1500px){.howcard{width:250px}}
+@media (max-width:1100px){.howcard{width:min(260px,calc(100vw - 48px))}.ttl{display:none}.drawer{width:min(420px,calc(100vw - 40px))}body.drawer-open .zoombtns,body.drawer-open .foot{right:24px}}
+</style>
+</head>
+<body>
+<svg class="waves" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 150 C 260 90 520 210 760 170 S 1200 60 1440 120 L1440 360 L0 360Z" fill="#bfe2ef" opacity=".55"/>
+<path d="M0 230 C 300 170 560 300 860 250 S 1260 170 1440 220 L1440 360 L0 360Z" fill="#8bc9df" opacity=".55"/>
+<path d="M0 300 C 360 250 700 340 1000 300 S 1320 260 1440 290 L1440 360 L0 360Z" fill="#72c1dd" opacity=".5"/>
+<path d="M0 120 C 300 70 600 190 900 140 S 1300 80 1440 110" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+</svg>
+
+<section class="stage" aria-label="Mapa de la constelación PTI">
+  <svg id="map" role="img" aria-label="Mapa de América Latina y el Caribe con un sistema por país: operaciones en el centro y cooperaciones técnicas en órbita"></svg>
+</section>
+<section class="tmv" id="tmv" aria-label="Treemaps de PTI">
+  <div class="tmbar">
+    <div class="tmq"><h2>¿En qué trabaja PTI?</h2><div class="crumb" id="tmcrumb"></div></div>
+    <div class="tmctl">
+      <div class="tmseg" data-k="set" role="group" aria-label="Qué mostrar"><button data-v="ops" class="on">Operaciones</button><button data-v="ct">CT</button><button data-v="g">Donaciones</button></div>
+      <div class="tmseg" data-k="by" role="group" aria-label="Agrupar por"><button data-v="tema" class="on">Por tema</button><button data-v="pais">Por país</button><button data-v="tipo">Por tipo</button></div>
+      <div class="tmseg" data-k="size" role="group" aria-label="Tamaño"><button data-v="m" class="on">Monto</button><button data-v="n">Cantidad</button></div>
+    </div>
+  </div>
+  <div id="tmbox"></div>
+  <div class="tmfoot" id="tmsum"></div>
+</section>
+<div id="tip"></div>
+
+<header class="top">
+  <div class="brand"><img src="data:image/png;base64,__LOGO__" alt="BID · Sector de Productividad, Comercio e Innovación" height="40"></div>
+  <div class="ttl"><h1>Todo lo que hace PTI</h1><p>Operaciones y cooperaciones técnicas 2025-2026</p></div>
+  <div class="views" id="views" role="group" aria-label="Vista"><button data-v="map" class="on" aria-pressed="true">Constelación</button><button data-v="tm" aria-pressed="false">Treemaps</button></div>
+  <nav class="toolbar" aria-label="Filtros">
+    <div class="dd" id="dd-mode"><button class="ddb" aria-haspopup="true" aria-expanded="false">Colorear por <span class="v" id="v-mode"></span><span class="car">▼</span></button><div class="menu" id="m-mode"></div></div>
+    <div class="dd" id="dd-cat"><button class="ddb" aria-haspopup="true" aria-expanded="false"><span id="l-cat"></span> <span class="v" id="v-cat"></span><span class="car">▼</span></button><div class="menu" id="m-cat" style="min-width:360px"></div></div>
+    <div class="dd" id="dd-year"><button class="ddb" aria-haspopup="true" aria-expanded="false">Año <span class="v" id="v-year"></span><span class="car">▼</span></button><div class="menu" id="m-year" style="min-width:200px"></div></div>
+    <div class="dd" id="dd-layers"><button class="ddb" aria-haspopup="true" aria-expanded="false">Capas <span class="v" id="v-layers"></span><span class="car">▼</span></button><div class="menu" id="m-layers" style="min-width:400px"></div></div>
+    <button class="ddb" id="b-over">Lecturas y países</button>
+    <span class="flag">Uso interno · cifras provisorias</span>
+  </nav>
+</header>
+
+<aside class="howcard" id="how" aria-label="Cómo leer el mapa"><button class="hh" id="how-t" aria-expanded="true"><span class="ic">i</span>Cómo leerlo<span class="mn" aria-hidden="true">–</span></button><div class="howto">
+      <div><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#94C437"/></svg>Planeta: una operación. El área es el monto.</div>
+      <div><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="none" stroke="#B86A00" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Punteado: por aprobar (Directorio de diciembre).</div>
+      <div><svg width="22" height="22"><circle cx="5" cy="11" r="2" fill="#E3830B"/><circle cx="11" cy="11" r="3" fill="#94C437"/><circle cx="18" cy="11" r="2.4" fill="#F2C200"/></svg>Satélites: cooperaciones técnicas. El tamaño es el monto.</div>
+      <div><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="#fff" stroke="#003E5A" stroke-width="2"/></svg>Tocá un sistema para ver su ficha. Rueda o + / − para acercar.</div><p style="margin:10px 0 2px;padding-top:10px;border-top:1px solid rgba(0,62,90,.12);font-size:11.5px;color:#417E98"><span id="corte"></span>. Los temas son la clasificación por división de la agencia (columna "Tema PTI" de la base), para validar con PTI. PST y la Gerencia van como Transversal. Operaciones y CT se cuentan por separado y no se suman.</p>
+    </div></aside>
+<div class="key" id="key" aria-label="Referencia de colores"></div>
+<div class="kpibar">
+  <div class="kpi"><div class="v" id="k1"></div><div class="l" id="k1l"></div></div>
+  <div class="kpi pend"><div class="v" id="k2"></div><div class="l" id="k2l"></div></div>
+  <div class="kpi"><div class="v" id="k3"></div><div class="l" id="k3l"></div></div>
+  <div class="kpi"><div class="v" id="k4"></div><div class="l" id="k4l"></div></div>
+</div>
+<div class="zoombtns"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zre" aria-label="Ver todo">⟲</button></div>
+<aside class="drawer" id="detail" aria-live="polite"></aside>
+<div class="foot">Base del 25/11/2026 · datos internos y provisorios</div>
+
+<script>__D3__</script>
+<script>__TOPO__</script>
+<script>
+const DATA = __DATA__;
+const WORLD = __WORLD__;
+
+const DIV = {
+  ARD: {n: "Agricultura y desarrollo rural", c: "#8DBF2E"},
+  CTI: {n: "Competitividad, tecnología e innovación", c: "#F2C200"},
+  TIN: {n: "Comercio e inversión", c: "#E3830B"},
+  PST: {n: "PST", c: "#2E9CCB"},
+  PTI: {n: "Gerencia PTI", c: "#003E5A"}
+};
+const TEMAS = [
+  {div: "ARD", n: "Bienes públicos agro", c: "#8DBF2E"},
+  {div: "ARD", n: "Agroambiental", c: "#4E7F16"},
+  {div: "ARD", n: "Desarrollo rural (tecnología y financiamiento)", s: "Desarrollo rural", c: "#B9DA77"},
+  {div: "ARD", n: "Comercio y cadenas agroalimentarias", s: "Cadenas agroalimentarias", c: "#2F4F0C"},
+  {div: "ARD", n: "Reformas regulatorias", c: "#DCEDB8"},
+  {div: "CTI", n: "Ecosistema e infraestructura CyT", s: "Ecosistema CyT", c: "#F2C200"},
+  {div: "CTI", n: "Capital humano CyT", c: "#C99A00"},
+  {div: "CTI", n: "I+D público-privada", c: "#8C6A00"},
+  {div: "CTI", n: "Reformas regulatorias", c: "#F8E28A"},
+  {div: "TIN", n: "Comercio e inversiones", c: "#E3830B"},
+  {div: "TIN", n: "Servicios y economía digital", s: "Servicios y ec. digital", c: "#A85A05"},
+  {div: "TIN", n: "Turismo", c: "#F4B26A"},
+  {div: "TIN", n: "Reformas regulatorias", c: "#FAD7AE"},
+  {div: "", n: "Transversal", c: "#5B8FA8"}
+].map(t => ({...t, k: t.n === "Transversal" ? "Transversal" : t.div + "|" + t.n, s: t.s || t.n}));
+const TK = d => d.tema === "Transversal" ? "Transversal" : d.div + "|" + d.tema;
+const TMAP = Object.fromEntries(TEMAS.map(t => [t.k, t]));
+const temaColor = d => (TMAP[TK(d)] || {c: "#9aa9b0"}).c;
+const isLight = c => d3.hcl(c).l > 78;
+const ANCHOR = {
+  "México": [-102, 23.5], "Guatemala": [-90.4, 15.5], "Belice": [-88.7, 17.2], "El Salvador": [-88.9, 13.7],
+  "Honduras": [-86.6, 14.8], "Costa Rica": [-84.1, 9.9], "Panamá": [-80.2, 8.5], "Bahamas": [-77.4, 24.6],
+  "Jamaica": [-77.3, 18.1], "Haití": [-72.6, 19], "Rep. Dominicana": [-70.4, 18.8], "Barbados": [-59.5, 13.2],
+  "Trinidad y Tobago": [-61.3, 10.5], "Guyana": [-58.9, 5], "Surinam": [-55.9, 4.1], "Colombia": [-73.5, 4.3],
+  "Ecuador": [-78.4, -1.4], "Perú": [-75.3, -9.6], "Bolivia": [-64.8, -16.7], "Brasil": [-50, -10.5],
+  "Paraguay": [-58.2, -23.3], "Chile": [-71, -31], "Argentina": [-64.5, -35.5], "Uruguay": [-56, -32.8],
+  "Regional": [-41, 16]
+};
+const ISO = ["032","044","052","084","068","076","152","170","188","218","222","320","328","332","340","388","484","591","600","604","214","740","780","858"];
+
+const INSTR = [
+  {k: "inv", n: "Préstamo de inversión", d: "Financia un proyecto o programa concreto", m: ["Inversión específica", "Inversión (obras múltiples)"]},
+  {k: "pbl", n: "Préstamo basado en políticas (PBL)", d: "Apoyo al presupuesto a cambio de reformas; incluye PBL programático", m: ["PBL (apoyo a reformas de política)", "PBL programático"]},
+  {k: "cg", n: "Crédito global", d: "Se canaliza por un intermediario (FONPLATA)", m: ["Inversión (crédito global)"]},
+  {k: "fa", n: "Financiamiento adicional", d: "Amplía una operación existente", m: ["Financiamiento adicional"]},
+  {k: "don", n: "Donación de inversión", d: "No se devuelve", m: ["Donación de inversión (facilidad para Haití)"]}
+];
+const instrOf = o => (INSTR.find(g => g.m.includes(o.instr)) || {k: "otro"}).k;
+const S = {mode: "div", divs: new Set(Object.keys(DIV)), temas: new Set(TEMAS.map(t => t.k)),
+  years: new Set([2025, 2026]), ops: true, ct: true, instr: new Set(), sel: null, view: null, page: "map"};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf1 = v => v.toLocaleString("es-AR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const fM = v => "US$" + nf1(v / 1e6) + " M";
+const fAmt = v => v >= 1e6 ? fM(v) : "US$" + Math.round(v / 1000).toLocaleString("es-AR") + " mil";
+const fDate = s => s ? s.split("-").reverse().join("/") : "";
+const colorOf = d => S.mode === "div" ? DIV[d.div].c : temaColor(d);
+const passes = d => S.years.has(d.anio) && S.divs.has(d.div) && (S.temas.has(TK(d)) || !TMAP[TK(d)]);
+const visOp = d => S.ops && passes(d) && S.instr.has(instrOf(d));
+const visCt = d => S.ct && passes(d);
+
+const OPS = DATA.ops, CTS = DATA.cts;
+INSTR.forEach(g => S.instr.add(g.k));
+if (OPS.some(o => instrOf(o) === "otro")) { INSTR.push({k: "otro", n: "Otros instrumentos", d: "", m: []}); S.instr.add("otro"); }
+const PAISES = Object.keys(ANCHOR);
+const byPais = {};
+PAISES.forEach(p => byPais[p] = {pais: p, ops: OPS.filter(o => o.pais === p), cts: CTS.filter(c => c.pais === p)});
+
+// ---------- geometry (fixed viewBox units) ----------
+const W = 1000, H = 1100;
+const svg = d3.select("#map").attr("viewBox", `0 0 ${W} ${H}`).attr("preserveAspectRatio", "xMidYMid meet");
+const root = svg.append("g");
+const gMap = root.append("g"), gLead = root.append("g"), gLinks = root.append("g"), gSys = root.append("g"), gLab = root.append("g");
+const proj = d3.geoMercator().fitExtent([[10, 6], [W - 10, H - 6]], {type: "MultiPoint", coordinates: [[-117, 31], [-34, 26], [-34, -55], [-80, -55]]});
+const K_OP = 1.75;
+
+const systems = PAISES.map(p => {
+  const s = byPais[p];
+  const circles = s.ops.map(o => ({o, r: Math.sqrt(o.monto / 1e6) * K_OP}));
+  let packR = 5;
+  if (circles.length) { d3.packSiblings(circles); packR = d3.packEnclose(circles).r; const e = d3.packEnclose(circles); circles.forEach(c => { c.x -= e.x; c.y -= e.y; }); }
+  // CT satellites: sorted so colors form arcs; laid on rings by size
+  const sats = s.cts.map(c => ({c, r: Math.min(5.2, 1.7 + Math.sqrt(c.monto / 1000) / 11)}));
+  const R0 = packR + 6, gap = 1.6;
+  let rings = [], cur = [], R = R0, used = 0;
+  sats.sort((a, b) => (a.c.tema + a.c.div).localeCompare(b.c.tema + b.c.div));
+  const ringW = 2 * 5.2 + 1.2;
+  sats.forEach(t => {
+    const need = 2 * t.r + gap;
+    if (used + need > 2 * Math.PI * R) { rings.push({R, items: cur}); cur = []; R += ringW; used = 0; }
+    cur.push(t); used += need;
+  });
+  if (cur.length) rings.push({R, items: cur});
+  rings.forEach(rg => {
+    const tot = rg.items.reduce((a, t) => a + 2 * t.r + gap, 0);
+    let a = -Math.PI / 2 + (2 * Math.PI - tot / rg.R) / 2 * (rg === rings[rings.length - 1] && rings.length > 1 ? 1 : 0);
+    rg.items.forEach(t => { const w = (2 * t.r + gap) / rg.R; a += w / 2; t.x = Math.cos(a) * rg.R; t.y = Math.sin(a) * rg.R; a += w / 2; });
+  });
+  const outer = rings.length ? rings[rings.length - 1].R + 5.2 : packR;
+  const [ax, ay] = proj(ANCHOR[p]);
+  return {p, s, circles, sats, rings, packR, outer, ax, ay, x: ax, y: ay};
+});
+
+// collision-avoid layout, tethered to geography
+const sim = d3.forceSimulation(systems)
+  .force("x", d3.forceX(d => d.ax).strength(.22))
+  .force("y", d3.forceY(d => d.ay).strength(.22))
+  .force("c", d3.forceCollide(d => d.outer + 13).strength(1).iterations(4)).stop();
+for (let i = 0; i < 500; i++) sim.tick();
+const SYS = Object.fromEntries(systems.map(d => [d.p, d]));
+
+// ---------- base map ----------
+Promise.resolve(WORLD).then(w => {
+  const feats = topojson.feature(w, w.objects.countries).features;
+  gMap.selectAll("path").data(feats).join("path")
+    .attr("d", d3.geoPath(proj))
+    .attr("fill", d => ISO.includes(String(d.id).padStart(3, "0")) ? "#e4f0f7" : "#eef5f9")
+    .attr("fill-opacity", d => ISO.includes(String(d.id).padStart(3, "0")) ? .95 : .45)
+    .attr("stroke", "#c8dbe6").attr("stroke-width", .7);
+}).catch(() => {});
+
+// ---------- draw systems ----------
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+  let x = ev.clientX + 14; if (x + tw > innerWidth - 8) x = ev.clientX - tw - 14;
+  let y = ev.clientY + 12; if (y + th > innerHeight - 8) y = ev.clientY - th - 12;
+  tip.style("left", x + "px").style("top", y + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+
+gLead.selectAll("g").data(systems).join("g").each(function (d) {
+  const g = d3.select(this);
+  if (Math.hypot(d.x - d.ax, d.y - d.ay) > d.outer * .5 + 4) {
+    g.append("line").attr("x1", d.ax).attr("y1", d.ay).attr("x2", d.x).attr("y2", d.y).attr("stroke", "#5b8aa0").attr("stroke-width", .7).attr("stroke-dasharray", "2 2").attr("opacity", .6);
+    g.append("circle").attr("cx", d.ax).attr("cy", d.ay).attr("r", 2).attr("fill", "#5b8aa0");
+  }
+});
+
+const sysG = gSys.selectAll("g.sys").data(systems).join("g").attr("class", "sys")
+  .attr("transform", d => `translate(${d.x},${d.y})`).style("cursor", "pointer")
+  .on("click", (ev, d) => { ev.stopPropagation(); closeAll(); select(d.p); });
+
+sysG.append("circle").attr("class", "halo").attr("r", d => d.outer + 7).attr("fill", "#fff").attr("fill-opacity", .38).attr("stroke", "#fff").attr("stroke-opacity", .9).attr("stroke-width", 1);
+sysG.each(function (d) {
+  const g = d3.select(this);
+  d.rings.forEach(rg => g.append("circle").attr("r", rg.R).attr("fill", "none").attr("stroke", "#9cc3d5").attr("stroke-width", .4).attr("opacity", .7));
+  if (!d.circles.length) g.append("circle").attr("r", 3.2).attr("fill", "#fff").attr("stroke", "#5b8aa0").attr("stroke-width", 1);
+});
+
+const planets = sysG.selectAll("circle.op").data(d => d.circles).join("circle").attr("class", "op")
+  .attr("cx", c => c.x).attr("cy", c => c.y).attr("r", c => c.r)
+  .attr("stroke-width", c => c.o.estado === "Aprobada" ? 1.2 : 1.8)
+  .attr("stroke-dasharray", c => c.o.estado === "Aprobada" ? null : "4 3")
+  .on("mousemove", (ev, c) => showTip(ev, `<div class="h">${esc(c.o.id)} · ${esc(c.o.pais)}</div>${esc(c.o.nombre)}<div class="m">${fM(c.o.monto)} · ${c.o.estado === "Aprobada" ? "aprobada el " + fDate(c.o.fecha) : "por aprobar, Directorio previsto " + fDate(c.o.prevista)}<br>${esc(DIV[c.o.div].n)} · ${esc(c.o.tema)}${c.o.fin === "Donación" ? " · donación" : ""}</div>`))
+  .on("mouseleave", hideTip);
+
+const sats = sysG.selectAll("circle.ct").data(d => d.sats).join("circle").attr("class", "ct")
+  .attr("cx", t => t.x).attr("cy", t => t.y).attr("r", t => t.r)
+  .on("mousemove", (ev, t) => showTip(ev, `<div class="h">${esc(t.c.id)} · CT</div>${esc(t.c.nombre_es || t.c.nombre)}<div class="m">${fAmt(t.c.monto)} · ${fDate(t.c.fecha)}<br>${esc(DIV[t.c.div].n)} · ${esc(t.c.tema)}${t.c.vinculo_id ? "<br>Vinculada a " + esc(t.c.vinculo_id) : ""}</div>`))
+  .on("mouseleave", hideTip);
+
+gLab.selectAll("text").data(systems).join("text")
+  .attr("x", d => d.x).attr("y", d => d.y + d.outer + 19).attr("text-anchor", "middle")
+  .attr("font-size", d => d.p === "Regional" ? 15 : 12.5).attr("font-weight", 700).attr("fill", "#003E5A")
+  .attr("paint-order", "stroke").attr("stroke", "#f4fafc").attr("stroke-width", 3)
+  .style("pointer-events", "none")
+  .text(d => d.p === "Regional" ? "Regional (varios países)" : d.p);
+
+gLab.raise();
+
+// ---------- zoom ----------
+const zoom = d3.zoom().scaleExtent([1, 8]).translateExtent([[-W * .4, -H * .2], [W * 1.4, H * 1.2]]).on("zoom", ev => {
+  root.attr("transform", ev.transform);
+  const k = ev.transform.k;
+  gLab.selectAll("text").attr("font-size", d => (d.p === "Regional" ? 15 : 12.5) / Math.pow(k, .75)).attr("stroke-width", 3 / Math.pow(k, .75))
+    .attr("y", d => d.y + d.outer + 7 + 12 / Math.pow(k, .75));
+});
+svg.call(zoom).on("dblclick.zoom", null);
+svg.on("click", () => { closeAll(); select(null); });
+d3.select("#zin").on("click", () => svg.transition().duration(350).call(zoom.scaleBy, 1.6));
+d3.select("#zout").on("click", () => svg.transition().duration(350).call(zoom.scaleBy, 1 / 1.6));
+d3.select("#zre").on("click", () => svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity));
+function focus(p) {
+  const d = SYS[p], k = Math.min(6, Math.max(2, 230 / (d.outer + 20)));
+  const el = svg.node(), sc = Math.min(el.clientWidth / W, el.clientHeight / H);
+  const drawer = document.body.classList.contains("drawer-open") && innerWidth > 1100 ? 440 : 0;
+  const cx = W / 2 - (drawer / 2) / sc;
+  svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(cx - d.x * k, H / 2 - d.y * k).scale(k));
+}
+
+// ---------- layout: keep the note and the map below the (wrapping) top bar ----------
+function layoutTop() {
+  const hb = document.querySelector(".top").getBoundingClientRect().bottom;
+  document.getElementById("how").style.top = (hb + 8) + "px";
+  document.querySelector(".stage").style.top = Math.max(84, hb) + "px";
+  document.querySelector(".drawer").style.top = Math.max(84, hb + 4) + "px";
+  document.getElementById("tmv").style.top = (hb + 6) + "px";
+}
+addEventListener("resize", layoutTop); layoutTop();
+if (innerWidth < 760 || innerHeight < 600) { const c = document.getElementById("how"); c.classList.add("min"); c.querySelector(".mn").textContent = "+"; document.getElementById("how-t").setAttribute("aria-expanded", false); }
+// ---------- reading note ----------
+document.getElementById("how-t").addEventListener("click", () => {
+  const c = document.getElementById("how"), m = c.classList.toggle("min");
+  document.getElementById("how-t").setAttribute("aria-expanded", !m);
+  c.querySelector(".mn").textContent = m ? "+" : "–";
+});
+// ---------- dropdowns ----------
+function closeAll(except) {
+  document.querySelectorAll(".dd.open").forEach(d => { if (d !== except) { d.classList.remove("open"); d.querySelector(".ddb").setAttribute("aria-expanded", "false"); } });
+}
+document.querySelectorAll(".dd").forEach(dd => {
+  const b = dd.querySelector(".ddb");
+  b.addEventListener("click", e => { e.stopPropagation(); const o = !dd.classList.contains("open"); closeAll(dd); dd.classList.toggle("open", o); b.setAttribute("aria-expanded", o); });
+  dd.querySelector(".menu").addEventListener("click", e => e.stopPropagation());
+});
+document.addEventListener("click", () => closeAll());
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAll(); if (document.body.classList.contains("drawer-open")) closeDrawer(); } });
+
+function optRow(parent, {label, title, color, count, on, radio, onClick}) {
+  const r = d3.select(parent).append("div").attr("class", "opt" + (on ? " on" : "")).attr("title", title || null).attr("role", radio ? "menuitemradio" : "menuitemcheckbox").attr("aria-checked", on).attr("tabindex", 0);
+  r.append("span").attr("class", radio ? "radio" : "box").text(!radio && on ? "✓" : "");
+  if (color) r.append("span").attr("class", "dot").style("background", color);
+  r.append("span").text(label);
+  if (count !== undefined) r.append("span").attr("class", "n").text(count);
+  r.on("click", onClick).on("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } });
+}
+
+function catItems() {
+  return S.mode === "div"
+    ? Object.entries(DIV).map(([k, v]) => ({k, n: v.n, c: v.c, set: S.divs, cnt: CTS.filter(c => c.div === k).length + OPS.filter(o => o.div === k).length}))
+    : TEMAS.map(t => ({k: t.k, n: t.n, s: t.s, div: t.div, c: t.c, set: S.temas, cnt: CTS.filter(x => TK(x) === t.k).length + OPS.filter(o => TK(o) === t.k).length}));
+}
+
+function buildMenus() {
+  // color mode
+  const mm = document.getElementById("m-mode"); mm.innerHTML = '<div class="mh">Colorear el mapa por</div>';
+  [["div", "División"], ["tema", "Tema"]].forEach(([k, n]) => optRow(mm, {label: n, radio: true, on: S.mode === k, onClick: () => { S.mode = k; buildMenus(); update(); }}));
+  d3.select("#v-mode").text(S.mode === "div" ? "División" : "Tema");
+  // categories
+  const items = catItems(), set = S.mode === "div" ? S.divs : S.temas;
+  const mc = document.getElementById("m-cat"); mc.innerHTML = `<div class="mh">${S.mode === "div" ? "Divisiones" : "Temas"} · operaciones + CT</div>`;
+  if (S.mode === "div") items.forEach(it => optRow(mc, {label: it.k, title: it.n, color: it.c, count: it.cnt, on: set.has(it.k), onClick: () => { set.has(it.k) ? set.delete(it.k) : set.add(it.k); buildMenus(); update(); }}));
+  else d3.groups(items, i => i.div).forEach(([dv, arr]) => {
+    const allOn = arr.every(i => set.has(i.k));
+    const hd = d3.select(mc).append("div").attr("class", "opt grp" + (allOn ? " on" : "")).attr("title", dv ? DIV[dv].n : "PST y Gerencia PTI");
+    hd.append("span").attr("class", "box").text(allOn ? "✓" : "");
+    hd.append("span").text(dv || "PST y Gerencia PTI");
+    hd.on("click", () => { arr.forEach(i => allOn ? set.delete(i.k) : set.add(i.k)); buildMenus(); update(); });
+    const sub = d3.select(mc).append("div").attr("class", "sub");
+    arr.forEach(it => optRow(sub.node(), {label: it.n, color: it.c, count: it.cnt, on: set.has(it.k), onClick: () => { set.has(it.k) ? set.delete(it.k) : set.add(it.k); buildMenus(); update(); }}));
+  });
+  const f = d3.select(mc).append("div").attr("class", "mfoot");
+  f.append("button").text("Todas").on("click", () => { items.forEach(i => set.add(i.k)); buildMenus(); update(); });
+  f.append("button").text("Ninguna").on("click", () => { set.clear(); buildMenus(); update(); });
+  d3.select("#l-cat").text(S.mode === "div" ? "Divisiones" : "Temas");
+  d3.select("#v-cat").text(set.size === items.length ? "Todas" : `${set.size} de ${items.length}`);
+  // years
+  const my = document.getElementById("m-year"); my.innerHTML = '<div class="mh">Año de aprobación</div>';
+  [2025, 2026].forEach(y => optRow(my, {label: String(y), count: OPS.filter(o => o.anio === y).length + CTS.filter(c => c.anio === y).length, on: S.years.has(y), onClick: () => { S.years.has(y) ? S.years.delete(y) : S.years.add(y); buildMenus(); update(); }}));
+  d3.select("#v-year").text(S.years.size === 2 ? "2025 y 2026" : S.years.size ? [...S.years][0] : "Ninguno");
+  // layers
+  const ml = document.getElementById("m-layers"); ml.innerHTML = '<div class="mh">Qué se ve en el mapa</div>';
+  const L = [["ops", "Operaciones (planetas)"], ["ct", "Cooperaciones técnicas (satélites)"]];
+  optRow(ml, {label: L[0][1], count: OPS.length, on: S.ops, onClick: () => { S.ops = !S.ops; buildMenus(); update(); }});
+  const sub = d3.select(ml).append("div").attr("class", "sub" + (S.ops ? "" : " dis"));
+  sub.append("div").attr("class", "mh").text("Tipo de operación · cantidad y monto (incluye por aprobar)");
+  INSTR.forEach(g => {
+    const ops = OPS.filter(o => instrOf(o) === g.k), m = ops.reduce((a, o) => a + o.monto, 0);
+    optRow(sub.node(), {label: g.n, count: `${ops.length} · ${fM(m)}`, on: S.instr.has(g.k), onClick: () => { if (!S.ops) return; S.instr.has(g.k) ? S.instr.delete(g.k) : S.instr.add(g.k); buildMenus(); update(); }});
+    if (g.d) sub.append("div").attr("class", "od").text(g.d);
+  });
+  const sf = sub.append("div").attr("class", "mfoot");
+  sf.append("button").text("Todos").on("click", () => { INSTR.forEach(g => S.instr.add(g.k)); S.ops = true; buildMenus(); update(); });
+  sf.append("button").text("Ninguno").on("click", () => { S.instr.clear(); buildMenus(); update(); });
+  optRow(ml, {label: L[1][1], count: CTS.length, on: S.ct, onClick: () => { S.ct = !S.ct; buildMenus(); update(); }});
+  const nOn = (S.ops ? 1 : 0) + (S.ct ? 1 : 0), allI = S.instr.size === INSTR.length;
+  d3.select("#v-layers").text(nOn === 2 && allI ? "Todas" : !S.ops ? (S.ct ? "Solo CT" : "Nada") : !S.ct ? "Solo operaciones" : `${S.instr.size} de ${INSTR.length} tipos`);
+  // color key on the map
+  d3.select("#key").html(S.mode === "div"
+    ? items.filter(i => set.has(i.k)).map(i => `<span title="${esc(i.n)}"><i style="background:${i.c}"></i>${esc(i.k)}</span>`).join("")
+    : d3.groups(items.filter(i => set.has(i.k)), i => i.div).map(([dv, arr]) => `<div class="kl"><b class="kg">${esc(dv || "PST · PTI")}</b><div class="ch">` + arr.map(i => `<span title="${esc(i.n)}"><i style="background:${i.c}"></i>${esc(i.s)}</span>`).join("") + "</div></div>").join(""));
+}
+
+// ---------- update ----------
+function update() {
+  planets.attr("fill", c => c.o.estado === "Aprobada" ? colorOf(c.o) : "#fff").attr("fill-opacity", c => c.o.estado === "Aprobada" ? .92 : .55)
+    .attr("stroke", c => c.o.estado === "Aprobada" ? (isLight(colorOf(c.o)) ? d3.color(colorOf(c.o)).darker(1) : "#fff") : d3.color(colorOf(c.o)).darker(.6))
+    .transition().duration(300).attr("opacity", c => visOp(c.o) ? 1 : .07);
+  sats.attr("fill", t => colorOf(t.c)).attr("stroke", t => isLight(colorOf(t.c)) ? d3.color(colorOf(t.c)).darker(1.2) : "none").attr("stroke-width", .6)
+    .transition().duration(300).attr("opacity", t => visCt(t.c) ? 1 : .07);
+
+  const ap = OPS.filter(o => visOp(o) && o.estado === "Aprobada"), pe = OPS.filter(o => visOp(o) && o.estado !== "Aprobada"), ct = CTS.filter(visCt);
+  const paises = new Set([...ap, ...pe, ...ct].map(x => x.pais)); paises.delete("Regional");
+  const sum = a => a.reduce((s, x) => s + x.monto, 0);
+  const kv = (a, lab1, labN) => a.length ? [fM(sum(a)), `${a.length} ${a.length === 1 ? lab1 : labN}`] : ["–", labN.charAt(0).toUpperCase() + labN.slice(1)];
+  [["#k1", ap, "operación aprobada", "operaciones aprobadas"], ["#k2", pe, "por aprobar en diciembre", "por aprobar en diciembre"], ["#k3", ct, "cooperación técnica", "cooperaciones técnicas"]]
+    .forEach(([id, a, l1, ln]) => { const [v, l] = kv(a, l1, ln); d3.select(id).text(v); d3.select(id + "l").text(l); });
+  d3.select("#k4").text(paises.size); d3.select("#k4l").text("países, más trabajo regional");
+  renderDrawer();
+  drawTM();
+}
+
+// ---------- drawer ----------
+const det = d3.select("#detail");
+function openDrawer() { document.body.classList.add("drawer-open"); }
+function closeDrawer() {
+  document.body.classList.remove("drawer-open"); S.sel = null; S.view = null; halo(); setTimeout(drawTM, 380);
+  svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+}
+function halo() { sysG.select(".halo").attr("stroke", d => d.p === S.sel ? "#003E5A" : "#fff").attr("stroke-width", d => d.p === S.sel ? 2 : 1); }
+function select(p) {
+  if (!p) { if (S.sel) closeDrawer(); return; }
+  S.sel = p; S.view = "country"; halo(); openDrawer(); renderDrawer(); if (S.page === "map") focus(p); else setTimeout(drawTM, 380);
+}
+document.getElementById("b-over").addEventListener("click", e => { e.stopPropagation(); closeAll(); S.sel = null; S.view = "overview"; halo(); openDrawer(); renderDrawer(); setTimeout(drawTM, 380); });
+function renderDrawer() { if (S.view === "country") renderDetail(); else if (S.view === "overview") renderOverview(); }
+
+function renderDetail() {
+  const s = byPais[S.sel];
+  const ops = s.ops.filter(visOp), cts = s.cts.filter(visCt);
+  const ap = ops.filter(o => o.estado === "Aprobada"), pe = ops.filter(o => o.estado !== "Aprobada");
+  const sum = a => a.reduce((t, x) => t + x.monto, 0);
+  let h = `<div class="strip"><span>📍 ${esc(S.sel)}</span><span class="sep">|</span><span>${S.sel === "Regional" ? "Varios países" : "Detalle"}</span><button class="txt" id="d-list">Lecturas y países</button><button id="d-close" aria-label="Cerrar">✕</button></div><div class="dbody">`;
+  h += `<h2>${esc(S.sel === "Regional" ? "Trabajo regional" : S.sel)}</h2><div class="dsum">`;
+  h += ap.length ? `${ap.length} operación${ap.length > 1 ? "es" : ""} aprobada${ap.length > 1 ? "s" : ""} por ${fM(sum(ap))}` : "Sin operaciones aprobadas";
+  if (pe.length) h += ` · ${pe.length} por aprobar (${fM(sum(pe))})`;
+  h += ` · ${cts.length} CT por ${fAmt(sum(cts))}</div>`;
+  if (s.ops.length !== ops.length || s.cts.length !== cts.length) h += `<div class="dsum" style="color:#B86A00">Hay filtros activos: se ven ${ops.length} de ${s.ops.length} operaciones y ${cts.length} de ${s.cts.length} CT.</div>`;
+  if (ops.length) {
+    h += `<div class="lab">Operaciones</div>`;
+    ops.sort((a, b) => b.monto - a.monto).forEach(o => {
+      const linked = CTS.filter(c => c.vinculo_id === o.id).map(c => c.id);
+      h += `<div class="op"><div class="top2"><span class="pill p-code">${esc(o.id)}</span><span class="pill ${o.estado === "Aprobada" ? "p-ok" : "p-pend"}">${o.estado === "Aprobada" ? "Aprobada " + fDate(o.fecha) : "Por aprobar · " + fDate(o.prevista)}</span>${o.fin === "Donación" ? '<span class="pill p-don">Donación</span>' : ""}<span class="amt">${fM(o.monto)}</span></div>
+      <div class="nm">${esc(o.nombre)}</div><div class="ds">${esc(o.desc)}</div>
+      <div class="meta"><span style="color:${DIV[o.div].c === "#F2C200" ? "#9a7b00" : DIV[o.div].c}">●</span> ${esc(DIV[o.div].n)} · ${esc(o.tema)} · ${esc(o.instr)}${o.linea ? " · Línea " + esc(o.linea) : ""}${linked.length ? " · CT vinculadas: " + esc(linked.join(", ")) : ""}</div>
+      ${o.dato ? `<div class="tile">${esc(o.dato)}</div><br>` : ""}<a class="lk" href="${esc(o.link)}" target="_blank" rel="noopener">Ver ficha en el BID ↗</a></div>`;
+    });
+  }
+  if (cts.length) {
+    h += `<div class="lab">Cooperaciones técnicas</div>`;
+    const groups = d3.groups(cts, c => S.mode === "div" ? c.div : TK(c)).sort((a, b) => b[1].length - a[1].length);
+    groups.forEach(([k, arr]) => {
+      const col = S.mode === "div" ? DIV[k].c : (TMAP[k] || {c: "#9aa9b0"}).c;
+      h += `<div class="ctg"><span style="width:10px;height:10px;border-radius:50%;background:${col}"></span>${esc(S.mode === "div" ? DIV[k].n : (TMAP[k] ? (TMAP[k].div ? TMAP[k].div + " · " : "") + TMAP[k].n : k))} <span style="color:#417E98;font-weight:600">· ${arr.length} · ${fAmt(sum(arr))}</span></div>`;
+      arr.sort((a, b) => b.monto - a.monto).forEach(c => {
+        h += `<div class="ct"><span class="cn"><a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.nombre_es || c.nombre)}</a>${c.vinculo_id ? `<span class="link-b">→ ${esc(c.vinculo_id)}</span>` : ""}</span><span class="ca">${fAmt(c.monto)}</span><span class="cm">${esc(c.id)} · ${fDate(c.fecha)} · ${esc(S.mode === "div" ? c.tema : DIV[c.div].n)}${c.tax && c.tax !== "Sin dato en el listado" ? " · " + esc(c.tax) : ""}${c.tipo !== "Cooperación técnica" ? " · " + esc(c.tipo) : ""}</span></div>`;
+      });
+    });
+  }
+  if (!ops.length && !cts.length) h += `<div class="insight">Con los filtros actuales no hay nada para mostrar en ${esc(S.sel)}.</div>`;
+  det.html(h + "</div>");
+  det.node().scrollTop = 0;
+  d3.select("#d-close").on("click", closeDrawer);
+  d3.select("#d-list").on("click", () => { S.sel = null; S.view = "overview"; halo(); renderDrawer(); svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity); });
+}
+
+function renderOverview() {
+  const rows = PAISES.map(p => {
+    const s = byPais[p], ops = s.ops.filter(o => visOp(o) && o.estado === "Aprobada"), pe = s.ops.filter(o => visOp(o) && o.estado !== "Aprobada"), cts = s.cts.filter(visCt);
+    return {p, om: ops.reduce((a, x) => a + x.monto, 0), pm: pe.reduce((a, x) => a + x.monto, 0), cn: cts.length};
+  }).filter(r => r.om + r.pm + r.cn > 0).sort((a, b) => (b.om + b.pm) - (a.om + a.pm) || b.cn - a.cn);
+  const maxO = d3.max(rows, r => r.om + r.pm) || 1, maxC = d3.max(rows, r => r.cn) || 1;
+  const apAll = OPS.filter(o => o.estado === "Aprobada"), tot = apAll.reduce((a, x) => a + x.monto, 0);
+  const big = apAll.reduce((a, b) => b.monto > a.monto ? b : a);
+  const soloCT = PAISES.filter(p => p !== "Regional" && byPais[p].cts.length && !byPais[p].ops.length).length;
+  const conCT = PAISES.filter(p => p !== "Regional" && byPais[p].cts.length).length;
+  const reg = byPais.Regional.cts, regM = reg.reduce((a, x) => a + x.monto, 0), ctM = CTS.reduce((a, x) => a + x.monto, 0);
+  const nLinks = CTS.filter(c => c.vinculo_id).length;
+  let h = `<div class="strip"><span>📍 ALC</span><span class="sep">|</span><span>PTI 2025-2026</span><button id="d-close" aria-label="Cerrar">✕</button></div><div class="dbody">`;
+  h += `<h2>Lecturas rápidas</h2><div class="dsum">Sobre la base completa, sin filtros. Tocá un país en el mapa o en la lista para ver su detalle.</div>`;
+  h += `<div class="insight"><b>${Math.round(big.monto / tot * 100)}%</b>de lo aprobado es una sola operación: ${esc(big.nombre)} (${esc(big.pais)}, ${fM(big.monto)}).</div>`;
+  h += `<div class="insight"><b>${soloCT} de ${conCT}</b>países tienen solo cooperaciones técnicas, sin préstamo en el período. Todo el Caribe está en ese grupo.</div>`;
+  h += `<div class="insight"><b>${Math.round(regM / ctM * 100)}%</b>del monto de CT es trabajo regional: ${reg.length} CT que abarcan varios países a la vez.</div>`;
+  h += `<div class="insight"><b>${nLinks} CT</b>tienen documentado que preparan o acompañan una operación del período. Es un dato para completar con PTI.</div>`;
+  h += `<div class="lab">Países${rows.length < PAISES.length ? " (con los filtros actuales)" : ""}</div><div style="display:flex;gap:14px;font-size:11px;color:#417E98;font-weight:600;margin:-4px 0 6px"><span><span class="bar" style="display:inline-block;width:14px;background:#003E5A;vertical-align:middle"></span> Operaciones (US$)</span><span><span class="bar" style="display:inline-block;width:14px;background:#7FC3DC;vertical-align:middle"></span> Cantidad de CT</span></div>`;
+  rows.forEach(r => {
+    h += `<div class="crow" data-p="${esc(r.p)}" tabindex="0" role="button"><span>${esc(r.p)}</span><span class="bars"><span class="bar" style="width:${Math.max(r.om + r.pm > 0 ? 3 : 0, (r.om + r.pm) / maxO * 100)}%;background:linear-gradient(90deg,#003E5A ${r.om / (r.om + r.pm || 1) * 100}%, #E9B36B ${r.om / (r.om + r.pm || 1) * 100}%)"></span><span class="bar" style="width:${r.cn / maxC * 100}%;background:#7FC3DC"></span></span><span class="c">${r.om ? "US$" + Math.round(r.om / 1e6) + " M" : ""}${r.pm ? ` <i>+${Math.round(r.pm / 1e6)}${r.om ? "" : " M"}</i>` : ""}${r.om + r.pm ? "" : "–"}<br>${r.cn} CT</span></div>`;
+  });
+  h += `<div class="dsum" style="margin-top:8px;font-size:11.5px">En naranja, el monto por aprobar (US$ M).</div>`;
+  det.html(h + "</div>");
+  d3.select("#d-close").on("click", closeDrawer);
+  det.selectAll(".crow").on("click", function () { select(this.dataset.p); }).on("keydown", function (e) { if (e.key === "Enter") select(this.dataset.p); });
+}
+
+// ---------- treemaps view ----------
+const TM = {set: "ops", by: "tema", size: "m", path: []};
+const tmBox = document.getElementById("tmbox");
+const SETN = {ops: ["operación", "operaciones"], ct: ["cooperación técnica", "cooperaciones técnicas"], g: ["donación de inversión", "donaciones de inversión"]};
+const TAXN = {"Apoyo al cliente": "Apoyo al cliente", "Apoyo operativo": "Apoyo operativo", "Investigación y difusión": "Investigación y difusión"};
+
+function tmRows() {
+  if (TM.set === "ops") return OPS.filter(o => passes(o) && S.instr.has(instrOf(o)));
+  const g = TM.set === "g";
+  return CTS.filter(c => passes(c) && (c.tipo !== "Cooperación técnica") === g);
+}
+const divLabel = d => d ? d + " · " + DIV[d].n : "PST y Gerencia PTI · Transversal";
+function tmGroups(r) {
+  // returns [level1 key, level1 label, level2 key|null, level2 label|null]
+  if (TM.by === "tema") {
+    const tk = TK(r), t = TMAP[tk];
+    const dv = tk === "Transversal" ? "" : r.div;
+    return [dv || "TRV", divLabel(dv), tk, t ? t.n : r.tema];
+  }
+  if (TM.by === "pais") return [r.pais, r.pais === "Regional" ? "Regional (varios países)" : r.pais, null, null];
+  const tipo = TM.set === "ops" ? (INSTR.find(g => g.k === instrOf(r)) || {n: r.instr}).n
+    : TM.set === "g" ? "Donación de inversión" : (TAXN[r.tax] || "Sin taxonomía en el listado");
+  return [tipo, tipo, null, null];
+}
+const val = r => TM.size === "m" ? r.monto : 1;
+const txtOn = c => d3.hcl(c).l > 62 ? "#1f2a30" : "#ffffff";
+
+function tmTree(rows) {
+  let rs = rows, depth0 = 0;
+  if (TM.path.length) rs = rows.filter(r => tmGroups(r)[0] === TM.path[0]);
+  const lv1 = d3.groups(rs, r => tmGroups(r)[0]).map(([k, arr]) => {
+    const g = tmGroups(arr[0]);
+    const kids = g[2] !== null && !TM.path.length
+      ? d3.groups(arr, r => tmGroups(r)[2]).map(([k2, a2]) => ({key: k + "/" + k2, label: tmGroups(a2[0])[3], tk: k2, children: a2.map(r => ({r}))}))
+      : g[2] !== null ? null : arr.map(r => ({r}));
+    if (kids === null) return null;
+    return {key: k, label: g[1], children: kids};
+  }).filter(Boolean);
+  if (TM.path.length && TM.by === "tema") {
+    // drilled into a division: level 1 becomes its themes
+    return {children: d3.groups(rs, r => tmGroups(r)[2]).map(([k2, a2]) => ({key: TM.path[0] + "/" + k2, label: tmGroups(a2[0])[3], tk: k2, children: a2.map(r => ({r}))}))};
+  }
+  return {children: lv1};
+}
+
+function drawTM() {
+  if (S.page !== "tm") return;
+  layoutBottom();
+  const rows = tmRows();
+  const W = tmBox.clientWidth, H = tmBox.clientHeight;
+  const total = d3.sum(rows, val), totM = d3.sum(rows, r => r.monto);
+  const nm = SETN[TM.set];
+  // header
+  const crumbs = [`<button data-i="-1">${TM.set === "ops" ? "Todas las operaciones" : TM.set === "ct" ? "Todas las CT" : "Todas las donaciones"}</button>`]
+    .concat(TM.path.map((p, i) => `<span>›</span><button data-i="${i}">${esc(tmGroups(rows.find(r => tmGroups(r)[0] === p) || {})[1] || p)}</button>`));
+  d3.select("#tmcrumb").html(crumbs.join(""));
+  d3.selectAll("#tmcrumb button").on("click", function () { TM.path = TM.path.slice(0, +this.dataset.i + 1); drawTM(); });
+  const pend = rows.filter(r => r.estado && r.estado !== "Aprobada");
+  d3.select("#tmsum").text(rows.length
+    ? `${rows.length} ${rows.length === 1 ? nm[0] : nm[1]} · ${fM(totM)}` + (pend.length ? ` · incluye ${pend.length} por aprobar (rayadas)` : "") + (TM.set === "ct" && TM.by === "tipo" ? " · tipo = taxonomía del BID" : "")
+    : "");
+  if (!rows.length) { d3.select(tmBox).selectAll("div").remove(); d3.select(tmBox).append("div").attr("class", "tmempty").text("No hay nada para mostrar con estos filtros."); return; }
+  d3.select(tmBox).selectAll(".tmempty").remove();
+
+  const root = d3.hierarchy(tmTree(rows)).sum(d => d.r ? val(d.r) : 0)
+    .sort((a, b) => b.value - a.value);
+  const two = root.height === 3;
+  d3.treemap().tile(d3.treemapSquarify.ratio(1.15)).size([W, H]).round(true)
+    .paddingOuter(d => d.depth === 0 ? 0 : 3)
+    .paddingTop(d => d.depth === 1 ? 28 : (two && d.depth === 2 ? 20 : 0))
+    .paddingInner(d => d.depth === 0 ? 6 : 2)(root);
+
+  const groups = root.descendants().filter(d => d.depth > 0 && !d.data.r);
+  const leaves = root.leaves();
+  const colLeaf = r => colorOf(r);
+  const grpColor = d => {
+    if (TM.by !== "tema") return null;
+    if (d.data.tk) return (TMAP[d.data.tk] || {}).c;
+    const k = d.data.key; return k === "TRV" ? TMAP.Transversal.c : DIV[k] ? DIV[k].c : null;
+  };
+
+  const g = d3.select(tmBox).selectAll("div.tg").data(groups, d => d.data.key);
+  g.exit().remove();
+  const gE = g.enter().append("div").attr("class", "tg").style("opacity", 0);
+  gE.append("div").attr("class", "th");
+  gE.merge(g).attr("data-depth", d => d.depth)
+    .style("left", d => d.x0 + "px").style("top", d => d.y0 + "px")
+    .style("width", d => (d.x1 - d.x0) + "px").style("height", d => (d.y1 - d.y0) + "px")
+    .style("opacity", 1)
+    .style("--gc", d => grpColor(d) || "transparent")
+    .classed("clickable", d => d.depth === 1 && !TM.path.length && TM.by === "tema")
+    .each(function (d) {
+      const share = d.value / root.value * 100, m = d3.sum(d.leaves(), l => l.data.r.monto);
+      const w = d.x1 - d.x0;
+      const lab = d.data.label, extra = `${share >= 1 ? Math.round(share) : "<1"}% · ${fM(m)}`;
+      d3.select(this).select(".th").html(w > 200 ? `<b>${esc(lab)}</b><span>${extra}</span>` : w > 40 ? `<b>${esc(lab.split(" · ")[0])}</b>` : "");
+    })
+    .on("click", (ev, d) => { if (d.depth === 1 && !TM.path.length && TM.by === "tema") { ev.stopPropagation(); TM.path = [d.data.key]; hideTip(); drawTM(); } })
+    .on("mousemove", (ev, d) => {
+      if (ev.target.closest(".tl")) return;
+      const m = d3.sum(d.leaves(), l => l.data.r.monto);
+      showTip(ev, `<div class="h">${esc(d.data.label)}</div>${d.leaves().length} ${d.leaves().length === 1 ? nm[0] : nm[1]} · ${fM(m)}<div class="m">${Math.round(d.value / root.value * 100)}% del total${TM.size === "n" ? " (por cantidad)" : " (por monto)"}${d.depth === 1 && !TM.path.length && TM.by === "tema" ? "<br>Clic para entrar" : ""}</div>`);
+    })
+    .on("mouseleave", hideTip);
+
+  const l = d3.select(tmBox).selectAll("div.tl").data(leaves, d => d.data.r.id);
+  l.exit().remove();
+  const lE = l.enter().append("div").attr("class", "tl").style("opacity", 0);
+  lE.merge(l)
+    .style("left", d => d.x0 + "px").style("top", d => d.y0 + "px")
+    .style("width", d => Math.max(0, d.x1 - d.x0) + "px").style("height", d => Math.max(0, d.y1 - d.y0) + "px")
+    .style("opacity", 1)
+    .style("background-color", d => colLeaf(d.data.r)).style("color", d => txtOn(colLeaf(d.data.r)))
+    .classed("pend", d => !!d.data.r.estado && d.data.r.estado !== "Aprobada")
+    .each(function (d) {
+      const r = d.data.r, w = d.x1 - d.x0, h = d.y1 - d.y0;
+      const fs = Math.max(10.5, Math.min(24, Math.sqrt(w * h) / 9));
+      let html = "";
+      if (w > 46 && h > 24) {
+        const name = TM.set === "ops" ? r.nombre : (r.nombre_es || r.nombre);
+        const head = TM.by === "pais" ? name : (r.pais === "Regional" ? "Regional" : r.pais);
+        html = `<div class="tn" style="font-size:${fs}px">${esc(head)}</div>`;
+        if (h > fs * 2.6) html += `<div class="ta" style="font-size:${Math.max(10, fs * .72)}px">${fAmt(r.monto)}${TM.size === "m" && d.value / root.value >= .02 ? " · " + Math.round(d.value / root.value * 100) + "%" : ""}</div>`;
+        if (h > fs * 4.6 && w > 150 && TM.by !== "pais") html += `<div class="td" style="font-size:${Math.max(10, fs * .62)}px">${esc(name)}</div>`;
+      }
+      d3.select(this).html(html);
+    })
+    .on("mousemove", (ev, d) => {
+      const r = d.data.r, isOp = TM.set === "ops";
+      showTip(ev, `<div class="h">${esc(r.id)} · ${esc(r.pais)}</div>${esc(isOp ? r.nombre : (r.nombre_es || r.nombre))}<div class="m">${fAmt(r.monto)} · ${esc(r.div)} · ${esc(r.tema)}<br>${isOp ? esc((INSTR.find(g => g.k === instrOf(r)) || {n: r.instr}).n) + " · " + (r.estado === "Aprobada" ? "aprobada el " + fDate(r.fecha) : "por aprobar, Directorio previsto " + fDate(r.prevista)) : (r.tax && r.tax !== "Sin dato en el listado" ? esc(r.tax) + " · " : "") + "aprobada el " + fDate(r.fecha)}<br>Clic para ver la ficha de ${esc(r.pais)}</div>`);
+    })
+    .on("mouseleave", hideTip)
+    .on("click", (ev, d) => { ev.stopPropagation(); hideTip(); select(d.data.r.pais); });
+  d3.select(tmBox).selectAll("div.tg").lower();
+}
+
+function setPage(p) {
+  S.page = p;
+  document.body.classList.toggle("page-tm", p === "tm");
+  d3.selectAll("#views button").classed("on", function () { return this.dataset.v === p; }).attr("aria-pressed", function () { return this.dataset.v === p; });
+  hideTip();
+  if (p === "tm") requestAnimationFrame(drawTM);
+}
+d3.selectAll("#views button").on("click", function () { setPage(this.dataset.v); });
+d3.selectAll(".tmseg").each(function () {
+  const seg = this, k = seg.dataset.k;
+  d3.select(seg).selectAll("button").on("click", function () {
+    TM[k] = this.dataset.v; if (k !== "size") TM.path = [];
+    d3.select(seg).selectAll("button").classed("on", function () { return this.dataset.v === TM[k]; });
+    drawTM();
+  });
+});
+function layoutBottom() {
+  const k = document.getElementById("key").getBoundingClientRect();
+  document.getElementById("tmv").style.bottom = Math.max(140, innerHeight - k.top + 12) + "px";
+}
+addEventListener("resize", () => { layoutBottom(); if (S.page === "tm") drawTM(); });
+
+d3.select("#corte").text(DATA.corte);
+buildMenus(); update();
+</script>
+</body>
+</html>
